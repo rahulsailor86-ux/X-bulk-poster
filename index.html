@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>X Bulk Poster</title>
+<style>
+body{font-family:Arial;background:#101820;color:white;padding:18px}
+.card{background:#202c38;padding:18px;border-radius:14px;margin:15px 0}
+h1{color:#1d9bf0}
+textarea{width:100%;height:160px;padding:12px;box-sizing:border-box;border-radius:9px;font-size:16px}
+button{padding:13px;border:0;border-radius:9px;background:#1d9bf0;color:white;font-size:16px;margin:8px 0;width:100%}
+.status{color:#8be9a4}
+</style>
+</head>
+<body>
+<h1>𝕏 X Bulk Poster</h1>
+<p>Manage your X posting</p>
+
+<div class="card">
+<h3>Connect X Account</h3>
+<button onclick="location.href='/auth/x'">Connect X Account</button>
+</div>
+
+<div class="card">
+<h3>Write Your Post</h3>
+<textarea id="tweet" maxlength="280"
+placeholder="Write your tweet here..."></textarea>
+<p id="count">0/280</p>
+<button onclick="postTweet()">Publish Post</button>
+<p id="status" class="status"></p>
+</div>
+
+<script>
+const tweet=document.getElementById("tweet");
+tweet.addEventListener("input",()=>{
+ document.getElementById("count").innerText=
+ tweet.value.length+"/280";
+});
+
+async function postTweet(){
+ const status=document.getElementById("status");
+ const text=tweet.value.trim();
+ if(!text){status.innerText="Please write a post";return;}
+ status.innerText="Publishing...";
+ try{
+ const r=await fetch("/api/post",{
+ method:"POST",
+ headers:{"Content-Type":"application/json"},
+ body:JSON.stringify({text})
+ });
+ const data=await r.json();
+ if(r.ok){
+ status.innerText="Post published successfully!";
+ tweet.value="";
+ document.getElementById("count").innerText="0/280";
+ }else{
+ status.innerText="Error: "+(data.detail||data.message||"Posting failed");
+ }
+ }catch(e){
+ status.innerText="Connection error";
+ }
+}
+</script>
+</body>
+</html>
